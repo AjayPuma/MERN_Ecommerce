@@ -1,4 +1,3 @@
-const port = 4000;
 const express = require("express");
 const app = express();
 const mongoose = require("mongoose");
@@ -8,13 +7,15 @@ const path = require("path");
 const cors = require("cors");
 const dotenv=require('dotenv')
 dotenv.config()
-const stripe=require("stripe")(process.env.STRIPE_SERECT);
+
+const port = process.env.PORT || 4000;
+const stripe=require("stripe")(process.env.STRIPE_SECRET);
 
 
 app.use(express.json());
 app.use(cors());
 
-mongoose.connect("mongodb+srv://sathwik:sathwik@mernprojects.k9nqqxr.mongodb.net/ecommerce?retryWrites=true&w=majority&appName=MERNprojects")
+mongoose.connect(process.env.MONGODB_URI)
 
 const storage = multer.diskStorage({
     destination: './upload/images',
@@ -27,7 +28,7 @@ const upload = multer({storage: storage})
 app.post("/upload", upload.single('product'), (req, res) => {
     res.json({
         success: 1,
-        image_url: `http://localhost:4000/images/${req.file.filename}`
+        image_url: `${process.env.BACKEND_URL}/images/${req.file.filename}`
     })
 })
 app.use('/images', express.static('upload/images'));
@@ -38,7 +39,7 @@ const fetchuser = async (req, res, next) => {
     res.status(401).send({ errors: "Please authenticate using a valid token" });
   }
   try {
-    const data = jwt.verify(token, "secret_ecom");
+    const data = jwt.verify(token, process.env.JWT_SECRET);
     req.user = data.user;
     next();
   } catch (error) {
@@ -121,7 +122,7 @@ app.post('/login', async (req, res) => {
             }
 			success = true;
       console.log(user.id);
-			const token = jwt.sign(data, 'secret_ecom');
+			const token = jwt.sign(data, process.env.JWT_SECRET);
 			res.json({ success, token });
         }
         else {
@@ -158,7 +159,7 @@ app.post('/signup', async (req, res) => {
             }
         }
         
-        const token = jwt.sign(data, 'secret_ecom');
+        const token = jwt.sign(data, process.env.JWT_SECRET);
         success = true; 
         res.json({ success, token })
     })

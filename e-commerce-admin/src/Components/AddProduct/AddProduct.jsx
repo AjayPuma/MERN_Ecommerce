@@ -5,6 +5,7 @@ import upload_area from "../Assets/upload_area.svg";
 const AddProduct = () => {
 
   const[image,setImage] = useState(false);
+  const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:4000';
   const [productDetails,setProductDetails] = useState({
       name:"",
       image:"",
@@ -21,7 +22,7 @@ const AddProduct = () => {
     let formData = new FormData();
     formData.append('product', image);
     
-    await fetch('http://localhost:4000/upload', {
+    await fetch(`${API_BASE_URL}/upload`, {
       method: 'POST',
       headers: {
         Accept:'application/json',
@@ -34,7 +35,7 @@ const AddProduct = () => {
     if (dataObj.success) {
       product.image = dataObj.image_url;
       console.log(product);
-      await fetch('http://localhost:4000/addproduct', {
+      await fetch(`${API_BASE_URL}/addproduct`, {
       method: 'POST',
       headers: {
         Accept:'application/json',
